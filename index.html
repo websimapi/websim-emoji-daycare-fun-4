@@ -1,0 +1,525 @@
+<html><head><base href="https://emojidaycare.fun/" />
+<title>Emoji Daycare Fun</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    touch-action: manipulation;
+  }
+  #game-container {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+    transition: background 2s;
+  }
+  .view {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .active {
+    display: flex;
+  }
+  .emoji {
+    font-size: 5rem;
+    cursor: pointer;
+    transition: transform 0.2s;
+    user-select: none;
+    position: absolute;
+  }
+  .emoji:hover {
+    transform: scale(1.1);
+  }
+  .accessory {
+    font-size: 2rem;
+    position: absolute;
+    top: -20px;
+    right: -20px;
+  }
+  .nav-button, .action-button {
+    position: absolute;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.7);
+    border: none;
+    border-radius: 20px;
+    font-size: 1rem;
+    cursor: pointer;
+    z-index: 10;
+  }
+  #left-nav {
+    left: 20px;
+    bottom: 20px;
+  }
+  #right-nav {
+    right: 20px;
+    bottom: 20px;
+  }
+  #day-night-toggle {
+    top: 20px;
+    right: 20px;
+    font-size: 2rem;
+    background: none;
+  }
+  #create-scene {
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #pet-status {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.9);
+    padding: 20px;
+    border-radius: 10px;
+    z-index: 20;
+    display: none;
+  }
+  .stat-bar {
+    width: 100px;
+    height: 10px;
+    background: #ddd;
+    border-radius: 5px;
+    margin-top: 5px;
+  }
+  .stat-fill {
+    height: 100%;
+    background: #4CAF50;
+    border-radius: 5px;
+    transition: width 0.5s;
+  }
+  .sun, .moon {
+    position: absolute;
+    top: 50px;
+    right: 50px;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    transition: transform 2s, background 2s;
+  }
+  .sun {
+    background: #FFD700;
+    box-shadow: 0 0 20px #FFD700;
+  }
+  .moon {
+    background: #F4F4F4;
+    box-shadow: 0 0 20px #F4F4F4;
+    display: none;
+  }
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    width: 200px;
+    height: 60px;
+    top: 100px;
+    opacity: 0.8;
+    transition: left 20s linear;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .cloud::before {
+    width: 100px;
+    height: 100px;
+    top: -50px;
+    left: 10px;
+  }
+  .cloud::after {
+    width: 120px;
+    height: 120px;
+    top: -70px;
+    right: 10px;
+  }
+  .close-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+  }
+  #emoji-palette {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.7);
+    padding: 10px;
+    border-radius: 10px;
+    display: none;
+  }
+  .palette-emoji {
+    font-size: 2rem;
+    cursor: grab;
+    user-select: none;
+    margin: 0 5px;
+  }
+  .interaction {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  #load-more-objects {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    padding: 10px 20px;
+    background: rgba(255,255,255,0.7);
+    border: none;
+    border-radius: 20px;
+    font-size: 1rem;
+    cursor: pointer;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<div id="game-container">
+  <div id="house-view" class="view active">
+    <div style="font-size: 5rem;">🏠</div>
+  </div>
+  
+  <div id="outside-view" class="view">
+    <div style="font-size: 5rem;">🌳🏞️🌳</div>
+  </div>
+  
+  <div id="park-view" class="view">
+    <div style="font-size: 5rem;">🌳🌳🌳</div>
+    <div style="font-size: 3rem;">🌻🌼🌷</div>
+    <div style="font-size: 4rem;">⛲️</div>
+    <div style="font-size: 3rem;">🐿️🦆🐝</div>
+  </div>
+  
+  <div id="museum-view" class="view">
+    <div style="font-size: 5rem;">🏛️</div>
+    <div style="font-size: 3rem;">🖼️🗿📜</div>
+    <div style="font-size: 4rem;">🦖</div>
+    <div style="font-size: 3rem;">👨‍🏫👩‍🏫🧑‍🎨</div>
+  </div>
+
+  <div id="beach-view" class="view">
+    <div style="font-size: 5rem;">🏖️</div>
+    <div style="font-size: 3rem;">🌊🐚🦀</div>
+    <div style="font-size: 4rem;">🏄‍♂️</div>
+    <div style="font-size: 3rem;">🌴🍹🩱</div>
+  </div>
+
+  <div id="space-view" class="view">
+    <div style="font-size: 5rem;">🚀</div>
+    <div style="font-size: 3rem;">🌟🪐🌠</div>
+    <div style="font-size: 4rem;">👨‍🚀</div>
+    <div style="font-size: 3rem;">🛰️🌕🌌</div>
+  </div>
+
+  <div id="custom-view" class="view">
+    <!-- This will be the empty scene for users to customize -->
+  </div>
+
+  <div class="sun"></div>
+  <div class="moon"></div>
+  <div class="cloud" style="left: -200px;"></div>
+  <div class="cloud" style="left: -400px; top: 200px;"></div>
+
+  <button id="left-nav" class="nav-button">◀</button>
+  <button id="right-nav" class="nav-button">▶</button>
+  <button id="day-night-toggle" class="nav-button">☀️</button>
+  <button id="create-scene" class="action-button">Create New Scene</button>
+  <button id="load-more-objects" class="action-button">Load More Objects</button>
+  
+  <div id="pet-status"></div>
+
+  <div id="emoji-palette">
+    <!-- Emoji palette will be populated dynamically -->
+  </div>
+</div>
+
+<script>
+const views = ['house-view', 'outside-view', 'park-view', 'museum-view', 'beach-view', 'space-view', 'custom-view'];
+let currentViewIndex = 0;
+let isNightTime = false;
+const emojis = ['🐶', '🐱', '🐰', '🐼', '🐨', '🦄', '🐷', '🦊', '🐸', '🐵'];
+const accessories = ['🎩', '🕶️', '🧣', '👑', '🦺', '🎀', '🧢', '👓', '🧦', '🧳'];
+const unlockedEmojis = [];
+let selectedEmoji = null;
+
+const gameContainer = document.getElementById('game-container');
+const leftNav = document.getElementById('left-nav');
+const rightNav = document.getElementById('right-nav');
+const dayNightToggle = document.getElementById('day-night-toggle');
+const petStatus = document.getElementById('pet-status');
+const sun = document.querySelector('.sun');
+const moon = document.querySelector('.moon');
+const clouds = document.querySelectorAll('.cloud');
+const createSceneButton = document.getElementById('create-scene');
+const customView = document.getElementById('custom-view');
+const emojiPalette = document.getElementById('emoji-palette');
+const loadMoreObjectsButton = document.getElementById('load-more-objects');
+
+const emojiSounds = {
+  '🐶': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACAgID+/v4BAQGAgIA=',
+  '🐱': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACBgYH9/f0CAgKBgYE=',
+  '🐰': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACCgoL8/PwDAwOCgoI=',
+  '🐼': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACDg4P7+/sEBASEhIQ=',
+  '🐨': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACEhIT6+voFBQWFhYU=',
+  '🦄': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACFhYX5+fkGBgaGhoY=',
+  '🐷': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACGhoX4+PgHBweHh4c=',
+  '🦊': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACHh4f3+fkICAgICAg=',
+  '🐸': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACIiIj29vYJCQmJiYk=',
+  '🐵': 'data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ4AAACJiYn19fUKCgqKioo='
+};
+
+const petStats = {};
+
+const sceneObjects = ['🌳', '🌻', '🌼', '🌷', '⛲️', '🏖️', '🌊', '🌴', '🚀', '🪐', '🌟', '🏔️', '🌋', '🏝️', '🌵', '🍄', '🌾', '🌿', '🍀', '🍁', '🍂', '🍃', '🌱', '🌲', '🌳', '🌴', '🌵', '🌾', '🌿', '🍀'];
+let currentObjectIndex = 0;
+
+function changeView(direction) {
+  document.getElementById(views[currentViewIndex]).classList.remove('active');
+  currentViewIndex = (currentViewIndex + direction + views.length) % views.length;
+  document.getElementById(views[currentViewIndex]).classList.add('active');
+  
+  if (views[currentViewIndex] === 'custom-view') {
+    emojiPalette.style.display = 'block';
+    loadMoreObjectsButton.style.display = 'block';
+  } else {
+    emojiPalette.style.display = 'none';
+    loadMoreObjectsButton.style.display = 'none';
+  }
+}
+
+leftNav.addEventListener('click', () => changeView(-1));
+rightNav.addEventListener('click', () => changeView(1));
+
+dayNightToggle.addEventListener('click', () => {
+  isNightTime = !isNightTime;
+  dayNightToggle.textContent = isNightTime ? '🌙' : '☀️';
+  gameContainer.style.background = isNightTime
+    ? 'linear-gradient(180deg, #191970 0%, #483D8B 100%)'
+    : 'linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%)';
+  sun.style.display = isNightTime ? 'none' : 'block';
+  moon.style.display = isNightTime ? 'block' : 'none';
+});
+
+createSceneButton.addEventListener('click', () => {
+  changeView(views.length - currentViewIndex - 1); // Switch to custom view
+  customView.innerHTML = ''; // Clear existing content
+  populateEmojiPalette();
+});
+
+function populateEmojiPalette() {
+  emojiPalette.innerHTML = '';
+  for (let i = currentObjectIndex; i < currentObjectIndex + 10 && i < sceneObjects.length; i++) {
+    const emojiElement = document.createElement('span');
+    emojiElement.className = 'palette-emoji';
+    emojiElement.textContent = sceneObjects[i];
+    emojiElement.draggable = true;
+    emojiElement.addEventListener('dragstart', dragStart);
+    emojiPalette.appendChild(emojiElement);
+  }
+}
+
+function dragStart(e) {
+  e.dataTransfer.setData('text/plain', e.target.textContent);
+}
+
+customView.addEventListener('dragover', (e) => {
+  e.preventDefault();
+});
+
+customView.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const emoji = e.dataTransfer.getData('text');
+  const emojiElement = document.createElement('div');
+  emojiElement.className = 'emoji';
+  emojiElement.textContent = emoji;
+  emojiElement.style.left = `${e.clientX - customView.offsetLeft}px`;
+  emojiElement.style.top = `${e.clientY - customView.offsetTop}px`;
+  customView.appendChild(emojiElement);
+});
+
+function unlockEmoji() {
+  if (unlockedEmojis.length < emojis.length) {
+    const newEmoji = emojis[unlockedEmojis.length];
+    const newAccessory = accessories[unlockedEmojis.length];
+    unlockedEmojis.push(newEmoji);
+    const emojiElement = document.createElement('div');
+    emojiElement.className = 'emoji';
+    emojiElement.textContent = newEmoji;
+    emojiElement.addEventListener('click', () => selectEmoji(newEmoji, emojiElement));
+    
+    const accessoryElement = document.createElement('div');
+    accessoryElement.className = 'accessory';
+    accessoryElement.textContent = newAccessory;
+    emojiElement.appendChild(accessoryElement);
+    
+    gameContainer.appendChild(emojiElement);
+    
+    positionEmoji(emojiElement);
+    playUnlockSound();
+    initializePetStats(newEmoji);
+  }
+}
+
+function positionEmoji(emojiElement) {
+  const currentView = document.getElementById(views[currentViewIndex]);
+  const x = Math.random() * (currentView.offsetWidth - 100);
+  const y = Math.random() * (currentView.offsetHeight - 100);
+  emojiElement.style.left = `${x}px`;
+  emojiElement.style.top = `${y}px`;
+}
+
+function selectEmoji(emoji, element) {
+  if (selectedEmoji) {
+    selectedEmoji.style.border = 'none';
+  }
+  selectedEmoji = element;
+  selectedEmoji.style.border = '2px solid #FF69B4';
+  playEmojiSound(emoji);
+  showPetStatus(emoji);
+}
+
+function playUnlockSound() {
+  const unlockSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLfx6qiEGxU/i+Xzz4UlCxNoufHwtbBEIJU9SY5qWH+kuunryKBkT47A+vngcTcA7HQeGIDI/95m+l70zcBjmAsMSqXv7K1fAABBn/f/8loAEnx35329bNMhB2Lm/daTNRF0xNrMeRgLYL////9LACJwHAl80P/dUQAZcynKrnwNFyhwzd7KeR0GaMLq+pE5ADVsEjOjyNSk+Q6Asvn55GUKHIzD/N0uAAlXGTLHzvDjcxABZ6rz//RZC0B8+bWPm7OCHySDupd4QW/c//S7XBEFUf/+/WBZLjt0kdd3OCbx/+j');
+  unlockSound.play();
+}
+
+function playEmojiSound(emoji) {
+  const sound = new Audio(emojiSounds[emoji]);
+  sound.play();
+}
+
+function initializePetStats(emoji) {
+  petStats[emoji] = {
+    happiness: 50,
+    hunger: 50,
+    energy: 50,
+    health: 50
+  };
+}
+
+function showPetStatus(emoji) {
+  const stats = petStats[emoji];
+  let statusHTML = `
+    <div class="close-button" onclick="closePetStatus()">❌</div>
+    <h3>${emoji} Status</h3>
+  `;
+  for (const [stat, value] of Object.entries(stats)) {
+    statusHTML += `
+      <div>${stat.charAt(0).toUpperCase() + stat.slice(1)}:
+        <div class="stat-bar">
+          <div class="stat-fill" style="width: ${value}%;"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  statusHTML += `
+    <button onclick="feedPet('${emoji}')">Feed</button>
+    <button onclick="playWithPet('${emoji}')">Play</button>
+    <button onclick="healPet('${emoji}')">Heal</button>
+  `;
+
+  petStatus.innerHTML = statusHTML;
+  petStatus.style.display = 'block';
+}
+
+function closePetStatus() {
+  petStatus.style.display = 'none';
+}
+
+function feedPet(emoji) {
+  petStats[emoji].hunger = Math.max(0, petStats[emoji].hunger - 20);
+  petStats[emoji].happiness = Math.min(100, petStats[emoji].happiness + 10);
+  updatePetStatus(emoji);
+}
+
+function playWithPet(emoji) {
+  petStats[emoji].happiness = Math.min(100, petStats[emoji].happiness + 20);
+  petStats[emoji].energy = Math.max(0, petStats[emoji].energy - 10);
+  updatePetStatus(emoji);
+}
+
+function healPet(emoji) {
+  petStats[emoji].health = Math.min(100, petStats[emoji].health + 20);
+  updatePetStatus(emoji);
+}
+
+function updatePetStatus(emoji) {
+  showPetStatus(emoji);
+}
+
+function animateCelestialBodies() {
+  const time = Date.now() * 0.001;
+  sun.style.transform = `translate(${Math.sin(time) * 100}px, ${Math.cos(time) * 50}px)`;
+  moon.style.transform = `translate(${Math.sin(time + Math.PI) * 100}px, ${Math.cos(time + Math.PI) * 50}px)`;
+}
+
+function animateClouds() {
+  clouds.forEach((cloud, index) => {
+    const speed = 0.5 + index * 0.2;
+    let left = parseFloat(cloud.style.left) + speed;
+    if (left > window.innerWidth) {
+      left = -200;
+    }
+    cloud.style.left = `${left}px`;
+  });
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  animateCelestialBodies();
+  animateClouds();
+}
+
+animate();
+
+loadMoreObjectsButton.addEventListener('click', () => {
+  currentObjectIndex += 10;
+  if (currentObjectIndex >= sceneObjects.length) {
+    currentObjectIndex = 0;
+  }
+  populateEmojiPalette();
+});
+
+// Unlock first emoji on start
+unlockEmoji();
+
+// Unlock new emoji every 30 seconds
+setInterval(unlockEmoji, 30000);
+
+// Make the game responsive to touch events
+gameContainer.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  const touch = e.touches[0];
+  const element = document.elementFromPoint(touch.clientX, touch.clientY);
+  if (element.classList.contains('emoji')) {
+    selectEmoji(element.textContent, element);
+  }
+});
+
+// Adjust positioning when window is resized
+window.addEventListener('resize', () => {
+  const emojis = gameContainer.querySelectorAll('.emoji');
+  emojis.forEach(positionEmoji);
+});
+
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
